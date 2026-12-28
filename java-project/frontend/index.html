@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Shop Management System (Java)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- CUSTOMER STOREFRONT -->
+  <div id="storeApp">
+    <header class="store-header">
+      <button class="brand-wordmark" data-store-view="shop">Smart Shop</button>
+      <nav class="store-nav">
+        <button data-store-view="shop">Shop</button>
+        <button data-store-view="track">Track Order</button>
+        <button id="navAccountBtn">Sign In</button>
+      </nav>
+      <button class="bag-btn" id="openBagBtn">Bag (<span id="bagCount">0</span>)</button>
+    </header>
+
+    <main class="container">
+      <!-- Shop Catalogue -->
+      <section id="viewShop">
+        <div class="hero">
+          <p class="eyebrow">DAILY ESSENTIALS · JAVA BACKEND</p>
+          <h1>Fresh pantry staples, tracked in real time.</h1>
+          <p class="muted">Browse without signing in, place guest or member orders, and enjoy automatic stock and expiry verification.</p>
+        </div>
+
+        <div class="controls">
+          <input id="shopSearch" placeholder="Search name, SKU, or ID..." />
+          <select id="shopCategory"><option value="All">All Categories</option></select>
+          <select id="shopSort">
+            <option value="name-asc">Name A → Z</option>
+            <option value="price-asc">Price Low → High</option>
+            <option value="price-desc">Price High → Low</option>
+          </select>
+          <select id="shopAlgo">
+            <option value="bubble">Bubble Sort</option>
+            <option value="selection">Selection Sort</option>
+            <option value="insertion">Insertion Sort</option>
+          </select>
+        </div>
+
+        <div id="productGrid" class="product-grid"></div>
+      </section>
+
+      <!-- Order Tracking -->
+      <section id="viewTrack" class="hidden">
+        <h2>Track Your Order</h2>
+        <p class="muted">Enter your unique Order Reference and private Tracking Token.</p>
+        <form id="trackForm" class="card form-row">
+          <input name="ref" required placeholder="Order Ref (e.g. ORD-2001)" />
+          <input name="token" required placeholder="Tracking Token" />
+          <button type="submit" class="primary">Track</button>
+        </form>
+        <div id="trackResult" class="card hidden"></div>
+      </section>
+
+      <!-- Customer Account -->
+      <section id="viewAccount" class="hidden">
+        <div class="row-between">
+          <div>
+            <h2>My Account</h2>
+            <p class="muted" id="accountEmail"></p>
+          </div>
+          <button id="customerLogoutBtn" class="secondary">Sign Out</button>
+        </div>
+        <div class="grid-2">
+          <form id="profileForm" class="card stack">
+            <h3>Personal Info</h3>
+            <label>Full Name<input name="name" id="profName" required /></label>
+            <label>Phone<input name="phone" id="profPhone" /></label>
+            <button type="submit" class="primary">Save Profile</button>
+          </form>
+          <div class="card">
+            <h3>My Orders</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Order</th><th>Status</th><th>Total</th></tr></thead>
+                <tbody id="myOrdersBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Order Confirmation -->
+      <section id="viewConfirmed" class="hidden">
+        <div class="card">
+          <h2>Order Confirmed</h2>
+          <p id="confirmSummary" class="muted"></p>
+          <div class="confirm-box">
+            <div><small>Order Reference</small><strong id="confirmRef"></strong></div>
+            <div><small>Private Tracking Token</small><strong id="confirmToken"></strong></div>
+          </div>
+          <button class="primary" data-store-view="shop">Continue Shopping</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="store-footer">
+      <span>Smart Shop Management System · Java + JSON File I/O</span>
+      <button class="link-btn" id="footerAdminBtn">Admin Portal</button>
+    </footer>
+  </div>
+
+  <!-- ADMIN PORTAL -->
+  <div id="adminApp" class="admin-layout hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand">Smart Shop Admin</div>
+      <button class="nav-btn active" data-admin-view="overview">Overview</button>
+      <button class="nav-btn" data-admin-view="inventory">Inventory</button>
+      <button class="nav-btn" data-admin-view="orders">Orders &amp; Queue</button>
+      <button class="nav-btn" data-admin-view="pos">Point of Sale</button>
+      <button class="nav-btn" data-admin-view="reports">Sales &amp; Reports</button>
+      <button class="nav-btn" data-admin-view="notifications">Notifications</button>
+      <button class="nav-btn" data-admin-view="dsa">DSA Explorer</button>
+      <div class="sidebar-foot">
+        <button class="nav-btn" id="backToStoreBtn">View Storefront</button>
+        <button class="nav-btn" id="adminLogoutBtn">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <!-- Overview -->
+      <section id="adminOverview" class="admin-view">
+        <h1>Dashboard Overview</h1>
+        <div id="kpiGrid" class="kpi-grid"></div>
+      </section>
+
+      <!-- Inventory -->
+      <section id="adminInventory" class="admin-view hidden">
+        <div class="row-between">
+          <h1>Inventory</h1>
+          <div class="btn-group">
+            <button id="undoBtn" class="secondary">Undo (LIFO Stack)</button>
+            <button id="toggleAddBtn" class="primary">+ Add Product</button>
+          </div>
+        </div>
+        <div class="tabs" id="invTabs">
+          <button class="tab active" data-tab="all">All</button>
+          <button class="tab" data-tab="available">Available</button>
+          <button class="tab" data-tab="low_stock">Low Stock</button>
+          <button class="tab" data-tab="out_of_stock">Out of Stock</button>
+          <button class="tab" data-tab="expired">Expired</button>
+          <button class="tab" data-tab="expiring_soon">Expiring Soon</button>
+        </div>
+
+        <form id="productForm" class="card grid-form hidden">
+          <h3 id="productFormTitle">Add Product</h3>
+          <input type="hidden" name="id" id="pfId" />
+          <label>Name<input name="name" required /></label>
+          <label>SKU<input name="sku" required /></label>
+          <label>Category<input name="category" value="Dairy & Eggs" required /></label>
+          <label>Purchase Price<input name="purchasePrice" type="number" min="0" step="0.01" value="0" /></label>
+          <label>Selling Price<input name="price" type="number" min="0" step="0.01" required /></label>
+          <label>Quantity<input name="quantity" type="number" min="0" required /></label>
+          <label>Low Threshold<input name="lowStockThreshold" type="number" min="0" value="5" /></label>
+          <label>Expiry Date<input name="expiryDate" type="date" /></label>
+          <div class="btn-group">
+            <button type="submit" class="primary">Save</button>
+            <button type="button" id="cancelProductBtn" class="secondary">Cancel</button>
+          </div>
+        </form>
+
+        <div class="card table-wrap">
+          <table>
+            <thead><tr><th>Product</th><th>SKU</th><th>Price</th><th>Stock</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="invBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Orders -->
+      <section id="adminOrders" class="admin-view hidden">
+        <div class="row-between">
+          <h1>Orders &amp; FIFO Queue</h1>
+          <button id="dequeueBtn" class="primary">Process Next in Queue</button>
+        </div>
+        <div class="card" id="queueBanner">Queue is empty.</div>
+        <div class="card table-wrap">
+          <table>
+            <thead><tr><th>Order</th><th>Customer</th><th>Status</th><th>Total</th><th>Update Status</th></tr></thead>
+            <tbody id="ordersBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- POS -->
+      <section id="adminPos" class="admin-view hidden">
+        <h1>Point of Sale (POS)</h1>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Select Product</h3>
+            <div id="posProducts" class="pos-list"></div>
+          </div>
+          <div class="card stack">
+            <h3>POS Cart</h3>
+            <div id="posCart"></div>
+            <label>Discount (%)<input id="posDisc" type="number" min="0" max="100" value="0" /></label>
+            <label>Tax (%)<input id="posTax" type="number" min="0" max="50" value="5" /></label>
+            <label>Payment<select id="posMethod"><option>Cash</option><option>Card</option><option>Bank Transfer</option><option>Other</option></select></label>
+            <button id="posCheckoutBtn" class="primary">Complete Sale &amp; Print Receipt</button>
+          </div>
+        </div>
+        <div id="receiptBox" class="card hidden"></div>
+      </section>
+
+      <!-- Reports -->
+      <section id="adminReports" class="admin-view hidden">
+        <div class="row-between">
+          <h1>Sales &amp; Reports</h1>
+          <div class="btn-group">
+            <button id="csvBtn" class="secondary">Export CSV</button>
+            <button onclick="window.print()" class="primary">Print / Save PDF</button>
+          </div>
+        </div>
+        <div id="reportStats" class="kpi-grid"></div>
+        <div class="card table-wrap">
+          <table>
+            <thead><tr><th>Invoice</th><th>Source</th><th>Customer</th><th>Payment</th><th>Total</th><th>Date</th></tr></thead>
+            <tbody id="salesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Notifications -->
+      <section id="adminNotifications" class="admin-view hidden">
+        <div class="row-between">
+          <h1>Notifications</h1>
+          <button id="readAllBtn" class="secondary">Mark All Read</button>
+        </div>
+        <div id="notifList" class="card stack"></div>
+      </section>
+
+      <!-- DSA Explorer -->
+      <section id="adminDsa" class="admin-view hidden">
+        <h1>DSA Explorer (Java Live Backend)</h1>
+        <div id="dsaStats" class="kpi-grid"></div>
+        <div class="grid-2">
+          <div class="card stack">
+            <h3>Binary Search by ID</h3>
+            <div class="form-row"><input id="dsaBinId" type="number" value="3" /><button id="dsaBinBtn" class="primary">Search</button></div>
+            <pre id="dsaBinOut" class="trace"></pre>
+          </div>
+          <div class="card stack">
+            <h3>Manual Sort Comparison</h3>
+            <div class="form-row">
+              <select id="dsaSortAlgo"><option value="bubble">Bubble</option><option value="selection">Selection</option><option value="insertion">Insertion</option></select>
+              <button id="dsaSortBtn" class="primary">Run</button>
+            </div>
+            <pre id="dsaSortOut" class="trace"></pre>
+          </div>
+          <div class="card stack">
+            <h3>Linear Search</h3>
+            <div class="form-row"><input id="dsaLinQ" value="Milk" /><button id="dsaLinBtn" class="secondary">Run</button></div>
+            <pre id="dsaLinOut" class="trace"></pre>
+          </div>
+          <div class="card stack">
+            <h3>HashMap &amp; HashSet</h3>
+            <div class="form-row"><input id="dsaSku" value="DRY-1001" /><button id="dsaSkuBtn" class="secondary">Check SKU</button></div>
+            <pre id="dsaSkuOut" class="trace"></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- BAG DRAWER -->
+  <div id="bagDrawer" class="drawer-bg hidden">
+    <div class="drawer">
+      <div class="row-between">
+        <h3>Your Bag</h3>
+        <button id="closeBagBtn" class="secondary">Close</button>
+      </div>
+      <div id="bagItems"></div>
+      <div id="bagSummary" class="confirm-box"></div>
+      <form id="checkoutForm" class="stack">
+        <input name="customerName" id="chkName" required placeholder="Full Name" />
+        <input name="customerEmail" id="chkEmail" type="email" placeholder="Email (optional)" />
+        <input name="customerPhone" id="chkPhone" required placeholder="Phone Number" />
+        <textarea name="shippingAddress" required placeholder="Delivery Address"></textarea>
+        <select name="paymentMethod"><option>Cash on Delivery</option><option>Card</option><option>Bank Transfer</option></select>
+        <button type="submit" class="primary">Place Order</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- SIGN IN MODAL (Customer | Admin tabs inside modal; Admin verifies key FIRST) -->
+  <div id="authModal" class="modal-bg hidden">
+    <div class="modal">
+      <button id="closeAuthBtn" class="close-btn">&times;</button>
+      <h2 id="authTitle">Sign In</h2>
+      <p class="muted" id="authSubtitle">Choose Customer or Admin to continue.</p>
+
+      <div class="role-tabs">
+        <button type="button" id="roleCustomerBtn" class="active">Customer</button>
+        <button type="button" id="roleAdminBtn">Admin</button>
+      </div>
+
+      <!-- Admin Key Gate (shown BEFORE sign in or sign up) -->
+      <form id="adminKeyForm" class="stack hidden">
+        <label>Admin Authorization Key<input type="password" id="adminKeyInput" required placeholder="Enter authorization key" /></label>
+        <div id="adminKeyError" class="error-box hidden"></div>
+        <button type="submit" class="primary">Verify Key &amp; Continue</button>
+      </form>
+
+      <!-- Credentials Form -->
+      <form id="authForm" class="stack">
+        <label id="authNameWrap" class="hidden">Full Name<input id="authName" /></label>
+        <label>Email<input id="authEmail" type="email" required /></label>
+        <label id="authPhoneWrap" class="hidden">Phone (optional)<input id="authPhone" /></label>
+        <label>Password<input id="authPassword" type="password" minlength="6" required /></label>
+        <div id="authError" class="error-box hidden"></div>
+        <button type="submit" class="primary" id="authSubmitBtn">Sign In</button>
+        <button type="button" class="link-btn" id="toggleAuthModeBtn">New here? Create an account</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
